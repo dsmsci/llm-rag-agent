@@ -1,0 +1,10 @@
+id: nimbus
+base_url: http://llm:8080/v1
+weights: Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554/v0.10.2
+temperature: 0.0
+seed: 42
+timeout_s: 90
+attempts: 2
+backoff_s: 0.3
+plan_output: 192
+answer_output: 320

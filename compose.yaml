@@ -1,0 +1,201 @@
+name: nimbusdesk
+
+x-app: &app
+  build:
+    context: .
+    target: app
+
+x-db: &db
+  image: pgvector/pgvector:0.8.0-pg16@sha256:a132765ec351c65111b5b675928a3a0515a466a40f97277329db8b8209ad8bc9
+  environment:
+    POSTGRES_USER: nimbus
+    POSTGRES_DB: nimbus
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make env}
+  healthcheck:
+    test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "nimbus", "-d", "nimbus"]
+    interval: 3s
+    timeout: 3s
+    retries: 20
+
+x-domain-env: &domain-env
+  DATABASE_URL: postgresql://nimbus:${POSTGRES_PASSWORD}@db:5432/nimbus
+  DOMAIN_SECRET: ${DOMAIN_SECRET:?Run make env}
+
+x-credentials: &credentials
+  TOKEN_ALICE: ${TOKEN_ALICE:?Run make env}
+  TOKEN_ANTON: ${TOKEN_ANTON:?Run make env}
+  TOKEN_BORIS: ${TOKEN_BORIS:?Run make env}
+  TOKEN_OLGA: ${TOKEN_OLGA:?Run make env}
+
+x-wait: &wait
+  interval: 10s
+  timeout: 7s
+  start_period: 30m
+  retries: 6
+
+services:
+  db:
+    <<: *db
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    networks: [backend]
+
+  domain:
+    <<: *app
+    command: ["uvicorn", "nimbus.api.domain:app", "--host", "0.0.0.0", "--port", "8876"]
+    environment: *domain-env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8876/health', timeout=4)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+
+  llm:
+    platform: linux/amd64
+    image: vllm/vllm-openai:v0.10.2@sha256:607442e407b0fea97f8a132a78b787c121a996dd4de181fa08e8da06e71ec2db
+    command:
+      - --model
+      - Qwen/Qwen3-4B-Instruct-2507
+      - --revision
+      - &revision cdbee75f17c01a7cc42f958dc650907174af0554
+      - --tokenizer-revision
+      - *revision
+      - --served-model-name
+      - nimbus
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --dtype
+      - bfloat16
+      - --gpu-memory-utilization
+      - "0.88"
+      - --max-model-len
+      - "8192"
+      - --max-num-seqs
+      - "4"
+      - --max-num-batched-tokens
+      - "8192"
+      - --enforce-eager
+      - --enable-prefix-caching
+      - --enable-prompt-tokens-details
+      - --generation-config
+      - vllm
+      - --seed
+      - "42"
+    environment:
+      VLLM_NO_USAGE_STATS: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "90"
+    shm_size: 2gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks: [inference]
+    volumes:
+      - huggingface:/root/.cache/huggingface
+    healthcheck:
+      <<: *wait
+      test: ["CMD", "python3", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/health', timeout=4)"]
+
+  embedder:
+    <<: *app
+    command: ["uvicorn", "nimbus.encoder:app", "--host", "0.0.0.0", "--port", "8081"]
+    environment:
+      EMBEDDING_DIR: /models/bge-m3
+      EMBEDDER: dense
+    volumes:
+      - embeddings:/models
+    networks: [inference]
+    healthcheck:
+      <<: *wait
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8081/health', timeout=4)"]
+
+  agent:
+    <<: *app
+    command:
+      - /bin/sh
+      - -ec
+      - python -m nimbus.seed && exec uvicorn nimbus.api.agent:app --host 0.0.0.0 --port 8000 --workers 1
+    environment:
+      <<: [*domain-env, *credentials]
+      CONFIG: ${CONFIG:-baseline}
+      PROVIDER: vllm
+      LLM_MODEL: nimbus
+      LLM_BASE_URL: ${LLM_BASE_URL:?Run make env}
+      EMBEDDINGS_BASE_URL: ${EMBEDDINGS_BASE_URL:?Run make env}
+      EMBEDDER: dense
+      GIT_COMMIT: ${GIT_COMMIT:-source}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - ./results:/app/results
+      - ./reports:/app/reports
+    networks: [backend, inference]
+    depends_on:
+      domain:
+        condition: service_healthy
+      embedder:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    healthcheck:
+      <<: *wait
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import json, sys
+          from urllib.request import urlopen
+          state = json.load(urlopen("http://127.0.0.1:8000/health", timeout=5))
+          sys.exit(0 if state["ok"] else 1)
+
+  test-db:
+    <<: *db
+    profiles: [test]
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks: [testing]
+
+  tests:
+    build:
+      context: .
+      target: tests
+    profiles: [test]
+    networks: [testing]
+    environment:
+      <<: *credentials
+      DATABASE_URL: postgresql://nimbus:${POSTGRES_PASSWORD}@test-db:5432/nimbus
+      DOMAIN_URL: http://127.0.0.1:8876
+      DOMAIN_SECRET: ${DOMAIN_SECRET}
+      CONFIG: baseline
+      PROVIDER: mock
+      EMBEDDER: offline
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        python tools/validate_data.py
+        ruff check nimbus tests scripts
+        ruff format --check nimbus tests scripts
+        python -m pytest -v -p no:cacheprovider
+
+networks:
+  backend:
+    internal: true
+  inference:
+  testing:
+    internal: true
+
+volumes:
+  postgres:
+  embeddings:
+  huggingface:

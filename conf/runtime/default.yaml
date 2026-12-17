@@ -1,0 +1,20 @@
+limits:
+  deadline_s: 180
+  parallel: 4
+  tools: 6
+  steps: 5
+  calls: 7
+  message_chars: 1500
+  history_chars: 950
+  memory_chars: 600
+  prompt_bytes: 14500
+  input_bytes: 96000
+  output_tokens: 1600
+
+tools:
+  timeout_s: 5
+  attempts: 2
+  backoff_s: 0.15
+
+client_url: http://127.0.0.1:8000
+domain_url: http://domain:8876

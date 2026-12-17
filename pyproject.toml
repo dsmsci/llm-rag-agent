@@ -1,0 +1,41 @@
+[project]
+name = "nimbusdesk"
+version = "1.0.0"
+description = "NimbusDesk support agent and HTTP service"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.141.1",
+    "httpx==0.28.1",
+    "hydra-core==1.3.2",
+    "numpy==2.3.5",
+    "omegaconf==2.3.1",
+    "onnxruntime==1.23.2",
+    "psycopg[binary]==3.2.10",
+    "pydantic==2.13.4",
+    "tokenizers==0.22.1",
+    "uvicorn==0.52.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.4.2",
+    "pytest-asyncio==1.2.0",
+    "ruff==0.13.2",
+]
+
+[tool.uv]
+package = false
+# Hydra requires the source-only ANTLR runtime. Pin its wheel builder.
+build-constraint-dependencies = ["setuptools==80.9.0"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 92
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "ASYNC"]
