@@ -1,0 +1,112 @@
+{
+  "status": 200,
+  "answer": "Обращение T14678076022343665432 зарегистрировано. Статус: open.",
+  "proposal": null,
+  "ticket_id": "T14678076022343665432",
+  "trace": {
+    "cost": null,
+    "meta": {
+      "code": "cc0b9b7f2872a231435e70e9cbf33a62bd75e2608e38ac89fa60adbc5699fca5",
+      "seed": 42,
+      "model": "nimbus",
+      "commit": "126e214",
+      "config": "candidate",
+      "corpus": "69820e08330a781f8924c40be9cf126d8887379cf5935cff9b113964c1c34a8b",
+      "schema": "445879b470e58b43ad5f561b87af28f4e460d564039b6e158cb497e046448823",
+      "weights": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554/v0.10.2",
+      "embedder": "Xenova/bge-m3@4de13258303883538bd53b696b452bf8099f0858/int8-cls-l2",
+      "provider": "vllm",
+      "config_hash": "26173ee66e45c9d6fa54546d5355e8cf01169aa5f9c59c8328f022c7fbdb9343",
+      "fingerprint": "35b703d65a30a235d3bc2007b2e6823c2d66f5a1bd4c062021e9491250c6c0dc",
+      "temperature": 0.0,
+      "lexical_weight": 0.45
+    },
+    "error": null,
+    "events": [
+      {
+        "name": "admit",
+        "at_ms": 12.352
+      },
+      {
+        "name": "history",
+        "at_ms": 22.875,
+        "items": [
+          {
+            "answer": "Черновик готов. Проверьте текст и отдельно подтвердите отправку.",
+            "question": "Подготовь обращение: поиск не находит мой файл, помогите проверить."
+          }
+        ],
+        "duration_ms": 10.491
+      },
+      {
+        "args": {
+          "proposal_id": "f1150faf2ff24c189b77b331e4d22c62"
+        },
+        "name": "http",
+        "tool": "create_ticket",
+        "at_ms": 49.56,
+        "retry": 0,
+        "status": "lost_response",
+        "duration_ms": 14.465
+      },
+      {
+        "args": {
+          "proposal_id": "f1150faf2ff24c189b77b331e4d22c62"
+        },
+        "name": "http",
+        "tool": "create_ticket",
+        "at_ms": 215.241,
+        "retry": 1,
+        "status": 200,
+        "duration_ms": 15.094
+      },
+      {
+        "args": {
+          "proposal_id": "f1150faf2ff24c189b77b331e4d22c62"
+        },
+        "name": "tool",
+        "tool": "create_ticket",
+        "at_ms": 215.265,
+        "result": {
+          "status": "open",
+          "subject": "Подготовь обращение: поиск не находит мой файл, помогите проверить.",
+          "user_id": "alice",
+          "priority": "P2",
+          "tenant_id": "aurora",
+          "ticket_id": "T14678076022343665432",
+          "service_id": "search",
+          "description": "Подготовь обращение: поиск не находит мой файл, помогите проверить."
+        },
+        "status": 200,
+        "duration_ms": 192.377
+      },
+      {
+        "name": "delivery",
+        "at_ms": 215.392,
+        "status": "completed",
+        "fragments": 1,
+        "characters": 63
+      },
+      {
+        "name": "persist",
+        "at_ms": 224.203,
+        "status": "completed",
+        "duration_ms": 8.799
+      }
+    ],
+    "status": "completed",
+    "retries": 1,
+    "ttft_ms": 215.274,
+    "llm_calls": 0,
+    "request_id": "56da5f6252e64a429b547a8adfd8b4f7",
+    "cost_reason": "local inference; no rate supplied",
+    "duration_ms": 224.211,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "memory": null,
+  "client_ttft_ms": 216.31,
+  "request_id": "56da5f6252e64a429b547a8adfd8b4f7",
+  "replay": false,
+  "client_duration_ms": 228.278
+}

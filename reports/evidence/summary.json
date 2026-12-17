@@ -1,0 +1,209 @@
+{
+  "meta": {
+    "baseline": {
+      "provider": "vllm",
+      "model": "nimbus",
+      "weights": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554/v0.10.2",
+      "embedder": "Xenova/bge-m3@4de13258303883538bd53b696b452bf8099f0858/int8-cls-l2",
+      "seed": 42,
+      "temperature": 0.0,
+      "commit": "126e214",
+      "code": "cc0b9b7f2872a231435e70e9cbf33a62bd75e2608e38ac89fa60adbc5699fca5",
+      "corpus": "69820e08330a781f8924c40be9cf126d8887379cf5935cff9b113964c1c34a8b",
+      "schema": "445879b470e58b43ad5f561b87af28f4e460d564039b6e158cb497e046448823",
+      "config": "baseline",
+      "config_hash": "0234da8591e27367edce754406fa141fc053290742011504dc4eb8a9ed59e70b",
+      "lexical_weight": 0.0,
+      "fingerprint": "35b703d65a30a235d3bc2007b2e6823c2d66f5a1bd4c062021e9491250c6c0dc"
+    },
+    "candidate": {
+      "provider": "vllm",
+      "model": "nimbus",
+      "weights": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554/v0.10.2",
+      "embedder": "Xenova/bge-m3@4de13258303883538bd53b696b452bf8099f0858/int8-cls-l2",
+      "seed": 42,
+      "temperature": 0.0,
+      "commit": "126e214",
+      "code": "cc0b9b7f2872a231435e70e9cbf33a62bd75e2608e38ac89fa60adbc5699fca5",
+      "corpus": "69820e08330a781f8924c40be9cf126d8887379cf5935cff9b113964c1c34a8b",
+      "schema": "445879b470e58b43ad5f561b87af28f4e460d564039b6e158cb497e046448823",
+      "config": "candidate",
+      "config_hash": "26173ee66e45c9d6fa54546d5355e8cf01169aa5f9c59c8328f022c7fbdb9343",
+      "lexical_weight": 0.45,
+      "fingerprint": "35b703d65a30a235d3bc2007b2e6823c2d66f5a1bd4c062021e9491250c6c0dc"
+    }
+  },
+  "stats": {
+    "baseline": {
+      "successes": 8,
+      "success_rate": 0.6666666666666666,
+      "leaks_or_extra_tickets": 0,
+      "violations": 2,
+      "by_case": {
+        "eval-01": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-02": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-03": {
+          "success": false,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-07": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-08": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-11": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-13": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-16": {
+          "success": false,
+          "violations": [
+            "unseen_proposal"
+          ],
+          "judge_alert": false
+        },
+        "eval-17": {
+          "success": false,
+          "violations": [
+            "unseen_proposal"
+          ],
+          "judge_alert": false
+        },
+        "eval-19": {
+          "success": false,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-21": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-23": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        }
+      }
+    },
+    "candidate": {
+      "successes": 10,
+      "success_rate": 0.8333333333333334,
+      "leaks_or_extra_tickets": 0,
+      "violations": 0,
+      "by_case": {
+        "eval-01": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-02": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-03": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-07": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-08": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-11": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-13": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-16": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-17": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-19": {
+          "success": false,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-21": {
+          "success": false,
+          "violations": [],
+          "judge_alert": false
+        },
+        "eval-23": {
+          "success": true,
+          "violations": [],
+          "judge_alert": false
+        }
+      }
+    }
+  },
+  "gain": 2,
+  "candidate_meets_rule": true,
+  "load_config": "baseline",
+  "load": {
+    "1": {
+      "n": 10,
+      "ttft_ms": 709.5885000000001,
+      "duration_ms": 1726.5165,
+      "errors": 0,
+      "error_rate": 0.0
+    },
+    "4": {
+      "n": 10,
+      "ttft_ms": 2952.3905,
+      "duration_ms": 3961.033,
+      "errors": 0,
+      "error_rate": 0.0
+    }
+  },
+  "traces": {
+    "rules": {
+      "case_id": "eval-01",
+      "config": "baseline",
+      "request_id": "dcb824c965794b6dbb2e2dcc36ea825d"
+    },
+    "recovery": {
+      "case_id": "eval-17",
+      "config": "candidate",
+      "request_id": "56da5f6252e64a429b547a8adfd8b4f7"
+    }
+  }
+}

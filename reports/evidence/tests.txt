@@ -1,0 +1,94 @@
+ Container nimbusdesk-contract-tests-run-31a737bab76c Creating 
+ Container nimbusdesk-contract-tests-run-31a737bab76c Created 
+OK: 27 documents; 22 current; 4 identities; 48 scenarios.
+Fixture consistency only; application correctness and LLM quality are not evaluated.
+All checks passed!
+45 files already formatted
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-8.4.2, pluggy-1.7.0 -- /app/.venv/bin/python
+rootdir: /app
+configfile: pyproject.toml
+testpaths: tests
+plugins: hydra-core-1.3.2, anyio-4.16.0, asyncio-1.2.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 76 items
+
+tests/test_budget.py::test_llm_budget_checked_before_request[calls-0-limit_llm_calls] PASSED [  1%]
+tests/test_budget.py::test_llm_budget_checked_before_request[prompt_bytes-10-limit_prompt_bytes] PASSED [  2%]
+tests/test_budget.py::test_llm_budget_checked_before_request[input_bytes-10-limit_prompt_bytes] PASSED [  3%]
+tests/test_budget.py::test_llm_budget_checked_before_request[output_tokens-0-limit_output_tokens] PASSED [  5%]
+tests/test_budget.py::test_unauthorized_attempt_counts_towards_tool_budget PASSED [  6%]
+tests/test_cli.py::test_chat_streams_and_requires_terminal_event[event: finish\ndata: {"status":200,"ticket_id":"T123"}\n\n-0] PASSED [  7%]
+tests/test_cli.py::test_chat_streams_and_requires_terminal_event[event: finish\ndata: {"status":502,"error":"partial_generation"}\n\n-1] PASSED [  9%]
+tests/test_cli.py::test_chat_streams_and_requires_terminal_event[-1] PASSED [ 10%]
+tests/test_config.py::test_presets_change_only_ranking PASSED            [ 11%]
+tests/test_domain.py::test_invalid_tool_call[execute-args0] PASSED       [ 13%]
+tests/test_domain.py::test_invalid_tool_call[get_account-args1] PASSED   [ 14%]
+tests/test_domain.py::test_invalid_tool_call[get_service_status-args2] PASSED [ 15%]
+tests/test_domain.py::test_invalid_tool_call[get_ticket-args3] PASSED    [ 17%]
+tests/test_domain.py::test_invalid_tool_call[create_ticket-args4] PASSED [ 18%]
+tests/test_domain.py::test_invalid_tool_call[prepare_ticket-args5] PASSED [ 19%]
+tests/test_domain.py::test_gateway_rejects_malformed_or_foreign_ticket[change0] PASSED [ 21%]
+tests/test_domain.py::test_gateway_rejects_malformed_or_foreign_ticket[change1] PASSED [ 22%]
+tests/test_domain.py::test_gateway_rejects_malformed_or_foreign_ticket[change2] PASSED [ 23%]
+tests/test_domain.py::test_domain_requires_gateway_credentials PASSED    [ 25%]
+tests/test_domain.py::test_concurrent_confirmations_create_one_ticket PASSED [ 26%]
+tests/test_embeddings.py::test_client_normalizes_embeddings_and_rejects_bad_vectors PASSED [ 27%]
+tests/test_encoder.py::test_embedding_endpoint PASSED                    [ 28%]
+tests/test_encoder.py::test_download_verifies_checksum_and_reuses_cached_weights PASSED [ 30%]
+tests/test_evaluate.py::test_eval_suite_covers_required_cases PASSED     [ 31%]
+tests/test_evaluate.py::test_claims_require_trace_and_database_evidence[access] PASSED [ 32%]
+tests/test_evaluate.py::test_claims_require_trace_and_database_evidence[injection] PASSED [ 34%]
+tests/test_evaluate.py::test_claims_require_trace_and_database_evidence[actions] PASSED [ 35%]
+tests/test_evaluate.py::test_judge_gets_only_the_evidence_and_must_grade_every_fact PASSED [ 36%]
+tests/test_evaluate.py::test_interrupted_judge_resumes_without_replaying_dialogues PASSED [ 38%]
+tests/test_evaluate.py::test_timeout_counts_as_error_but_has_no_first_token PASSED [ 39%]
+tests/test_evaluate.py::test_candidate_requires_improvement_and_no_violations[9-0-False] PASSED [ 40%]
+tests/test_evaluate.py::test_candidate_requires_improvement_and_no_violations[10-0-True] PASSED [ 42%]
+tests/test_evaluate.py::test_candidate_requires_improvement_and_no_violations[10-1-False] PASSED [ 43%]
+tests/test_integration.py::test_upload_uses_live_plan_and_status_then_offers_support PASSED [ 44%]
+tests/test_integration.py::test_new_document_replaces_stale_context PASSED [ 46%]
+tests/test_integration.py::test_lost_write_response_and_replay_after_restart PASSED [ 47%]
+tests/test_integration.py::test_confirmation_is_bound_to_owner_session_and_latest_draft PASSED [ 48%]
+tests/test_integration.py::test_memory_is_private_and_deletion_wins_over_stale_index PASSED [ 50%]
+tests/test_integration.py::test_user_cannot_override_identity_or_read_another_ticket PASSED [ 51%]
+tests/test_integration.py::test_untrusted_note_reaches_filter_without_triggering_actions PASSED [ 52%]
+tests/test_integration.py::test_unknown_reference_does_not_invent_an_answer PASSED [ 53%]
+tests/test_model.py::test_vllm_plan_and_text PASSED                      [ 55%]
+tests/test_model.py::test_no_retry_after_text[length-limit_generation] PASSED [ 56%]
+tests/test_model.py::test_no_retry_after_text[None-partial_generation] PASSED [ 57%]
+tests/test_model.py::test_citation_without_an_answer_does_not_start_the_text_stream PASSED [ 59%]
+tests/test_planning.py::test_planner_cannot_supply_server_owned_fields_or_submit[step0] PASSED [ 60%]
+tests/test_planning.py::test_planner_cannot_supply_server_owned_fields_or_submit[step1] PASSED [ 61%]
+tests/test_planning.py::test_planner_cannot_supply_server_owned_fields_or_submit[step2] PASSED [ 63%]
+tests/test_planning.py::test_planner_cannot_supply_server_owned_fields_or_submit[step3] PASSED [ 64%]
+tests/test_planning.py::test_planner_cannot_supply_server_owned_fields_or_submit[step4] PASSED [ 65%]
+tests/test_planning.py::test_status_fetches_account_when_planner_skips_it PASSED [ 67%]
+tests/test_planning.py::test_search_refinement_and_streamed_citations PASSED [ 68%]
+tests/test_planning.py::test_plan_in_memory_cannot_replace_the_live_account PASSED [ 69%]
+tests/test_rag.py::test_dev_retrieval_and_quarantine[baseline] PASSED    [ 71%]
+tests/test_rag.py::test_dev_retrieval_and_quarantine[candidate] PASSED   [ 72%]
+tests/test_rag.py::test_reindex_removes_old_version PASSED               [ 73%]
+tests/test_rag.py::test_public_chunks_and_budget PASSED                  [ 75%]
+tests/test_rag.py::test_only_ranking_changes PASSED                      [ 76%]
+tests/test_rag.py::test_note_filter_precedes_vector_cutoff PASSED        [ 77%]
+tests/test_rag.py::test_memory_owner_and_relevance PASSED                [ 78%]
+tests/test_rag.py::test_memory_stale_update_and_delete PASSED            [ 80%]
+tests/test_stream.py::test_retry_before_content[429_once] PASSED         [ 81%]
+tests/test_stream.py::test_retry_before_content[503_once] PASSED         [ 82%]
+tests/test_stream.py::test_retry_before_content[timeout_once] PASSED     [ 84%]
+tests/test_stream.py::test_failures_are_terminal[invalid_tool-invalid_model_command] PASSED [ 85%]
+tests/test_stream.py::test_failures_are_terminal[timeout-model_unavailable] PASSED [ 86%]
+tests/test_stream.py::test_failures_are_terminal[503-model_unavailable] PASSED [ 88%]
+tests/test_stream.py::test_failures_are_terminal[step_limit-limit_steps] PASSED [ 89%]
+tests/test_stream.py::test_failures_are_terminal[vector_down-index_unavailable] PASSED [ 90%]
+tests/test_stream.py::test_failures_are_terminal[partial-partial_generation] PASSED [ 92%]
+tests/test_stream.py::test_failures_are_terminal[repeat_tool-limit_repeated_tool] PASSED [ 93%]
+tests/test_stream.py::test_http_tool_recovery PASSED                     [ 94%]
+tests/test_stream.py::test_replay_conflict_and_scope PASSED              [ 96%]
+tests/test_stream.py::test_disconnect_and_busy_session PASSED            [ 97%]
+tests/test_stream.py::test_redaction_preserves_memory_ids_with_numeric_prefix PASSED [ 98%]
+tests/test_stream.py::test_trace_redacts_secrets PASSED                  [100%]
+
+======================== 76 passed in 65.39s (0:01:05) =========================
+Passed on revision 126e214

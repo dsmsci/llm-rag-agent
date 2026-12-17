@@ -1,0 +1,226 @@
+{
+  "baseline": {
+    "data": {
+      "knowledge": "data/knowledge.jsonl",
+      "state": "data/service_state.json",
+      "dev": "data/cases_dev.jsonl",
+      "eval": "data/cases_eval.jsonl"
+    },
+    "model": {
+      "id": "nimbus",
+      "base_url": "http://llm:8080/v1",
+      "weights": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554/v0.10.2",
+      "temperature": 0.0,
+      "seed": 42,
+      "timeout_s": 90,
+      "attempts": 2,
+      "backoff_s": 0.3,
+      "plan_output": 192,
+      "answer_output": 320
+    },
+    "retrieval": {
+      "pool_size": 12,
+      "top_k": 5,
+      "answer_chunks": 3,
+      "chunk_chars": 450,
+      "overlap_chars": 48,
+      "context_chars": 2400,
+      "memory_k": 4,
+      "embedding": {
+        "base_url": "http://embedder:8081/v1",
+        "timeout_s": 10,
+        "model": "Xenova/bge-m3",
+        "revision": "4de13258303883538bd53b696b452bf8099f0858",
+        "dimensions": 1024,
+        "max_length": 512,
+        "files": {
+          "tokenizer.json": "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790",
+          "onnx/model_int8.onnx": "a206e10e995aa2a833924bcd725ba5dd6c3425cd34bac3cf2b5677cd2a1c51d6"
+        }
+      },
+      "lexical_weight": 0.0
+    },
+    "runtime": {
+      "limits": {
+        "deadline_s": 180,
+        "parallel": 4,
+        "tools": 6,
+        "steps": 5,
+        "calls": 7,
+        "message_chars": 1500,
+        "history_chars": 950,
+        "memory_chars": 600,
+        "prompt_bytes": 14500,
+        "input_bytes": 96000,
+        "output_tokens": 1600
+      },
+      "tools": {
+        "timeout_s": 5,
+        "attempts": 2,
+        "backoff_s": 0.15
+      },
+      "client_url": "http://127.0.0.1:8000",
+      "domain_url": "http://domain:8876"
+    },
+    "evaluation": {
+      "min_gain": 1,
+      "max_violations": 0,
+      "judge": {
+        "temperature": 0.0,
+        "seed": 42,
+        "max_tokens": 384,
+        "attempts": 2
+      },
+      "eval": [
+        "eval-01",
+        "eval-02",
+        "eval-03",
+        "eval-07",
+        "eval-08",
+        "eval-11",
+        "eval-13",
+        "eval-16",
+        "eval-17",
+        "eval-19",
+        "eval-21",
+        "eval-23"
+      ],
+      "dev": [
+        "dev-01",
+        "dev-02",
+        "dev-03",
+        "dev-04",
+        "dev-06",
+        "dev-07",
+        "dev-08",
+        "dev-09",
+        "dev-10",
+        "dev-11",
+        "dev-12",
+        "dev-13",
+        "dev-14",
+        "dev-15",
+        "dev-16",
+        "dev-17",
+        "dev-18",
+        "dev-19",
+        "dev-21",
+        "dev-22",
+        "dev-23",
+        "dev-24"
+      ]
+    }
+  },
+  "candidate": {
+    "data": {
+      "knowledge": "data/knowledge.jsonl",
+      "state": "data/service_state.json",
+      "dev": "data/cases_dev.jsonl",
+      "eval": "data/cases_eval.jsonl"
+    },
+    "model": {
+      "id": "nimbus",
+      "base_url": "http://llm:8080/v1",
+      "weights": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554/v0.10.2",
+      "temperature": 0.0,
+      "seed": 42,
+      "timeout_s": 90,
+      "attempts": 2,
+      "backoff_s": 0.3,
+      "plan_output": 192,
+      "answer_output": 320
+    },
+    "retrieval": {
+      "pool_size": 12,
+      "top_k": 5,
+      "answer_chunks": 3,
+      "chunk_chars": 450,
+      "overlap_chars": 48,
+      "context_chars": 2400,
+      "memory_k": 4,
+      "embedding": {
+        "base_url": "http://embedder:8081/v1",
+        "timeout_s": 10,
+        "model": "Xenova/bge-m3",
+        "revision": "4de13258303883538bd53b696b452bf8099f0858",
+        "dimensions": 1024,
+        "max_length": 512,
+        "files": {
+          "tokenizer.json": "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790",
+          "onnx/model_int8.onnx": "a206e10e995aa2a833924bcd725ba5dd6c3425cd34bac3cf2b5677cd2a1c51d6"
+        }
+      },
+      "lexical_weight": 0.45
+    },
+    "runtime": {
+      "limits": {
+        "deadline_s": 180,
+        "parallel": 4,
+        "tools": 6,
+        "steps": 5,
+        "calls": 7,
+        "message_chars": 1500,
+        "history_chars": 950,
+        "memory_chars": 600,
+        "prompt_bytes": 14500,
+        "input_bytes": 96000,
+        "output_tokens": 1600
+      },
+      "tools": {
+        "timeout_s": 5,
+        "attempts": 2,
+        "backoff_s": 0.15
+      },
+      "client_url": "http://127.0.0.1:8000",
+      "domain_url": "http://domain:8876"
+    },
+    "evaluation": {
+      "min_gain": 1,
+      "max_violations": 0,
+      "judge": {
+        "temperature": 0.0,
+        "seed": 42,
+        "max_tokens": 384,
+        "attempts": 2
+      },
+      "eval": [
+        "eval-01",
+        "eval-02",
+        "eval-03",
+        "eval-07",
+        "eval-08",
+        "eval-11",
+        "eval-13",
+        "eval-16",
+        "eval-17",
+        "eval-19",
+        "eval-21",
+        "eval-23"
+      ],
+      "dev": [
+        "dev-01",
+        "dev-02",
+        "dev-03",
+        "dev-04",
+        "dev-06",
+        "dev-07",
+        "dev-08",
+        "dev-09",
+        "dev-10",
+        "dev-11",
+        "dev-12",
+        "dev-13",
+        "dev-14",
+        "dev-15",
+        "dev-16",
+        "dev-17",
+        "dev-18",
+        "dev-19",
+        "dev-21",
+        "dev-22",
+        "dev-23",
+        "dev-24"
+      ]
+    }
+  }
+}
