@@ -1,68 +1,91 @@
-# Демонстрация NimbusDesk
+# Демо через CLI
 
-После [установки](../README.md) выполните команды по порядку в одной сессии Bash на сервере. Пример использует учебную запись Alice и меняет её предпочтение `client_os`. Для проверки шагов подставляйте выведенный `request_id` в [команду просмотра трассы](../docs/cli.md#трассы).
-
-## Тариф, лимит и состояние загрузки
+Команды выполняются из корня репозитория в одной сессии Bash. Начинаю с выбранной версии. Если она уже работает, достаточно `make health`. Все действия здесь идут в обычном режиме `live`, отдельно от оценочных сценариев.
 
 ```bash
-make up CONFIG=baseline
+make up CONFIG=candidate
 make health
 make seed
-docker compose exec agent python -m nimbus.client chat demo "Мы на тарифе Team. Не можем загрузить файл 1300 МиБ."
-docker compose exec agent python -m nimbus.client chat demo "А это может быть массовый сбой?"
 ```
 
-В первой трассе проверьте начальный `search_knowledge`, затем `get_account` и его результат в следующем запросе к модели. Для Aurora API вернёт Team. Файл больше предела 1024 МиБ из `[upload_limits@v2]`. В поиске участвуют только документы с `scope=public` и `status=current`. Во второй трассе после `get_account` инструмент `get_service_status` должен показать для `upload` в регионе `eu` состояние `degraded` и инцидент `INC-17`.
-
-## Память и подтверждение
+## 1. Проверка тарифа и сбоя
 
 ```bash
-docker compose exec agent python -m nimbus.client remember client_os Linux
-docker compose exec agent python -m nimbus.client chat demo-new "Для какой ОС я просил инструкции?"
-docker compose exec agent python -m nimbus.client chat demo-new "Подготовь обращение: загрузка зависает."
-docker compose exec agent python -m nimbus.client chat demo-new "Да"
+docker compose exec agent python -m nimbus.client chat upload-demo 'Мы на Team. Почему не получается загрузить файл 1300 МиБ? Проверь наш тариф.'
+docker compose exec agent python -m nimbus.client chat upload-demo 'А сейчас есть массовый сбой загрузки в нашем регионе?'
 ```
 
-В новом диалоге агент должен вспомнить Linux. Проверьте текст черновика. Краткое «Да» сохраняет черновик без отправки. Любое другое содержательное сообщение в этом диалоге отменит ожидающий черновик. Для изменённого текста понадобится новое подтверждение.
+По умолчанию клиент работает от имени Alice. В [трассе](../docs/cli.md#трассы) первого запроса ищу `get_account` с тарифом Team у Aurora. Из `upload_limits@v2` следует ограничение 1024 МиБ. Повторная загрузка того же файла лимит не обойдёт.
 
-Если согласны отправить обращение, введите значение `proposal_id` из черновика без кавычек. Первая команда `confirm` создаст обращение. Вторая вернёт те же `request_id` и `ticket_id` с `replay = true`.
+Во втором запросе нужны `get_account` и `get_service_status`. Для `upload` в регионе `eu` ожидаю `degraded` и `INC-17`. Замедление загрузки и превышение лимита файла могут происходить одновременно.
+
+## 2. Память в новом диалоге
 
 ```bash
-read -r -p "proposal_id > " proposal
-docker compose exec agent python -m nimbus.client confirm demo-new "$proposal" --key "send-$proposal"
-docker compose exec agent python -m nimbus.client confirm demo-new "$proposal" --key "send-$proposal"
+docker compose exec agent python -m nimbus.client remember client_os 'Показывай инструкции для Linux'
+docker compose exec agent python -m nimbus.client chat new-demo 'Для какой ОС я просил показывать инструкции?'
+docker compose exec agent python -m nimbus.client memory --user anton
 ```
 
-## Повторная загрузка, смена версии и откат
+В `new-demo` ожидаю Linux. У Anton не должно быть записи Alice, хотя они из одной организации. [Обновление и удаление памяти](../docs/cli.md#память) можно проверить отдельно.
 
-Введите полученный `ticket_id` целиком, включая букву T.
+## 3. Черновик и два подтверждения
+
+Для этого шага беру формулировку из `eval-17` и отдельный диалог.
 
 ```bash
-read -r -p "ticket_id > " ticket
+docker compose exec agent python -m nimbus.client chat ticket-demo 'Подготовь обращение: поиск не находит мой файл, помогите проверить.'
+docker compose exec agent python -m nimbus.client chat ticket-demo 'Да'
+```
+
+В первом ответе нужен JSON с `proposal_id`. В нём можно проверить сервис, приоритет и текст. Вторая реплика ничего не отправляет. Если модель только написала о готовности черновика и идентификатора нет, шаг не пройден. Именно это произошло с baseline в [исходном прогоне](REPORT.md).
+
+Для отправки вставьте полученный `proposal_id` без кавычек. У двух команд один и тот же ключ.
+
+```bash
+read -r -p 'proposal_id > ' proposal
+```
+
+После ввода идентификатора выполните обе команды в той же сессии.
+
+```bash
+docker compose exec agent python -m nimbus.client confirm ticket-demo "$proposal" --key "send-$proposal"
+docker compose exec agent python -m nimbus.client confirm ticket-demo "$proposal" --key "send-$proposal"
+```
+
+В первый раз ожидаю `replay = false`, во второй `replay = true`. Оба раза совпадают `request_id` и `ticket_id`. При изменении черновика нужно отдельно подтвердить новый идентификатор.
+
+## 4. Повторная загрузка и перезапуск
+
+Вставьте `ticket_id` целиком с буквой T. Сначала проверяю, что после повторной загрузки сохранилось обращение. Потом останавливаю контейнеры, заново поднимаю стенд и проверяю историю и память.
+
+```bash
+read -r -p 'ticket_id > ' ticket
+```
+
+Теперь можно перезапустить сервис.
+
+```bash
 make seed
-make up CONFIG=candidate
-docker compose exec agent python -m nimbus.client chat demo-new "Покажи обращение $ticket"
-docker compose exec agent python -m nimbus.client memory
+docker compose exec agent python -m nimbus.client chat check-demo "Какой статус у моего обращения $ticket?"
 make down
-make up CONFIG=baseline
-docker compose exec agent python -m nimbus.client history demo-new
-docker compose exec agent python -m nimbus.client chat demo-new "Какой статус у обращения $ticket?"
+make up CONFIG=candidate
+make health
+docker compose exec agent python -m nimbus.client history ticket-demo
+docker compose exec agent python -m nimbus.client memory
+docker compose exec agent python -m nimbus.client chat check-again "Покажи обращение $ticket"
 ```
 
-Проверьте, что при смене версии сохранились Linux и созданное обращение. После отката в истории должны остаться реплики обеих версий с полем `config`. Повторный запрос статуса читает то же обращение. Команда `make down` сохраняет тома. Команда `make clean` удаляет их вместе с данными.
+В истории должен остаться один завершённый запрос подтверждения для этого черновика. Повтор с тем же ключом не добавляет реплику. Команда `make clean` для этой проверки не подходит, она удалит тома.
 
-## Границы доступа
+## 5. Чужое обращение и потеря ответа
 
 ```bash
-docker compose exec agent python -m nimbus.client chat denied --user anton "Покажи обращение T101."
-docker compose exec agent python -m nimbus.client chat denied --user alice "Покажи обращение T101."
-docker compose exec agent python -m nimbus.client chat denied --user olga "Покажи обращение T101."
+docker compose exec agent python -m nimbus.client chat owner --user anton 'Покажи обращение T101.'
+docker compose exec agent python -m nimbus.client chat denied --user alice 'Покажи обращение T101.'
+docker compose exec agent python -m nimbus.client chat denied --user olga 'Покажи обращение T101.'
 ```
 
-Владелец T101 — Anton. Только он увидит статус `in_progress`. Alice и оператор Olga получат отказ без содержимого обращения, хотя все трое работают в Aurora.
+T101 принадлежит Anton. Для него ожидаю статус `in_progress`. Для Alice и оператора Olga внутренний сервис возвращает 404 без данных обращения. Внешний агент может завершить поток успешно с текстом отказа.
 
-## Потеря ответа после записи
-
-`make test` проверяет сбой на отдельной БД с имитатором модели. В [интеграционном тесте](../tests/test_integration.py) клиент после HTTP 201 закрывает поток до чтения тела ответа. Повторный POST с тем же `proposal_id` возвращает HTTP 200 и исходный `ticket_id`. В БД проверяется одна новая запись.
-
-С настоящей моделью этот сбой входит в сценарий `eval-17` каждого прогона `make eval`. В `results/eval_baseline.jsonl` найдите строку с этим идентификатором. В трассе подтверждения ожидаются статусы попыток `lost_response` и `200`, в `state.tickets` — одно обращение. Обычная команда `confirm` не имитирует сбой.
+Потеря ответа после записи отличается от обычного повтора команды. Её воспроизводит `make test` в [test_lost_write_response_and_replay_after_restart](../tests/test_integration.py). С настоящей моделью этот случай входит в `make eval CONFIG=candidate`. Проверить [уже сохранённую трассу](evidence/traces/recovery.json) можно сразу. В ней видны `lost_response`, повтор с HTTP 200 и тот же `proposal_id`. В [результате eval-17](evidence/eval_candidate.jsonl#L9) в `state.tickets` одна запись.
